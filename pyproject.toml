@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "netscope-audit"
+version = "1.0.0"
+description = "Cross-platform authorized network discovery and defensive security auditing GUI"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "scapy>=2.5.0",
+    "python-nmap>=0.7.1",
+    "psutil>=5.9.8",
+    "mac-vendor-lookup>=0.1.12",
+    "requests>=2.31.0",
+    "PyQt6>=6.6.1",
+    "python-owasp-zap-v2.4>=0.0.21",
+]
+
+[project.scripts]
+netscope = "main:run_app"
+
+[tool.setuptools]
+py-modules = ["main"]
+
+[tool.setuptools.packages.find]
+include = ["netscope", "netscope.*"]

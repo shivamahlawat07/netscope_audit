@@ -1,0 +1,20 @@
+# Core networking, packet capture, and Nmap integration
+scapy>=2.5.0
+python-nmap>=0.7.1
+psutil>=5.9.8
+
+# Hardware vendor OUI resolution
+mac-vendor-lookup>=0.1.12
+
+# NVD REST API client
+requests>=2.31.0
+
+# Cross-platform dark-mode GUI
+PyQt6>=6.6.1
+
+# OWASP ZAP official Python API client (connects to a running ZAP daemon)
+python-owasp-zap-v2.4>=0.0.21
+
+# Note: External CLI tools (nuclei, testssl.sh, nikto, whatweb) and a running
+# OWASP ZAP daemon (zap.sh -daemon -port 8080 -config api.disablekey=true)
+# are optional external prerequisites checked at runtime via check_tool_installed().

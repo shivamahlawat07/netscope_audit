@@ -1,0 +1,39 @@
+# Python virtual environments & bytecode
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+
+# Linters / test caches
+.ruff_cache/
+.pytest_cache/
+.coverage
+
+# Local databases, logs & secrets
+*.db
+*.sqlite
+*.sqlite3
+*.sqlite*
+*.log
+.env
+.env.*
+
+# Generated audit reports & temp exports
+netscope_audit_report.*
+reports/
+*.tmp
+*.bak
+netscope_*.json
+netscope_*.html
+netscope_*.pdf
+netscope_*.csv
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

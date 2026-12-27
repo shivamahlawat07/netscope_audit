@@ -1,0 +1,216 @@
+{
+  "by_cwe": {
+    "1021": {
+      "category": "Security Headers",
+      "why_concern": "Without anti-clickjacking headers, an attacker can embed this page inside a malicious iframe to trick users into clicking unintended controls.",
+      "remediation": "Set `X-Frame-Options: DENY` (or `SAMEORIGIN`) and/or `Content-Security-Policy: frame-ancestors 'none'` (or `'self'`) on all HTML responses.",
+      "verification": "Run `curl -sI <url>` and confirm `X-Frame-Options` or `Content-Security-Policy: frame-ancestors` is present.",
+      "references": [
+        "https://owasp.org/www-community/attacks/Clickjacking",
+        "https://cwe.mitre.org/data/definitions/1021.html"
+      ]
+    },
+    "693": {
+      "category": "Security Headers",
+      "why_concern": "Missing browser hardening headers weakens defense-in-depth against MIME sniffing, XSS, and framing attacks.",
+      "remediation": "Add standard hardening headers (`X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: strict-origin-when-cross-origin`, and a tailored `Content-Security-Policy`).",
+      "verification": "Inspect response headers with `curl -sI <url>` or browser DevTools Network tab.",
+      "references": [
+        "https://owasp.org/www-project-secure-headers/"
+      ]
+    },
+    "79": {
+      "category": "Injection / XSS",
+      "why_concern": "Cross-site scripting allows untrusted input to execute JavaScript in a victim's browser session, risking session hijacking or unauthorized actions.",
+      "remediation": "Contextually encode all untrusted output, validate input server-side, avoid unsafe DOM sinks, and deploy a restrictive Content-Security-Policy.",
+      "verification": "Re-test the affected parameter with benign encoded markers and verify they are rendered as literal text, never executable markup.",
+      "references": [
+        "https://owasp.org/www-community/attacks/xss/",
+        "https://cwe.mitre.org/data/definitions/79.html"
+      ]
+    },
+    "614": {
+      "category": "Cookie Security",
+      "why_concern": "Cookies without the `Secure` flag can be transmitted over unencrypted HTTP and intercepted on untrusted networks.",
+      "remediation": "Set the `Secure` attribute on all session and sensitive cookies and enforce HTTPS redirects.",
+      "verification": "Check `Set-Cookie` headers via `curl -sI <https-url>` and confirm `; Secure` is present.",
+      "references": [
+        "https://owasp.org/www-community/controls/SecureCookieAttribute"
+      ]
+    },
+    "1004": {
+      "category": "Cookie Security",
+      "why_concern": "Cookies lacking `HttpOnly` are readable by client-side JavaScript, increasing impact if an XSS flaw exists.",
+      "remediation": "Set `HttpOnly` and an appropriate `SameSite` (`Lax` or `Strict`) attribute on session cookies.",
+      "verification": "Inspect `Set-Cookie` headers and confirm `; HttpOnly` and `; SameSite=` are included.",
+      "references": [
+        "https://owasp.org/www-community/HttpOnly"
+      ]
+    },
+    "295": {
+      "category": "TLS / Certificates",
+      "why_concern": "Invalid, self-signed, or expired TLS certificates prevent clients from verifying server identity, enabling man-in-the-middle interception.",
+      "remediation": "Install a valid certificate issued by a trusted CA matching the hostname/SANs and configure automated renewal.",
+      "verification": "Run `openssl s_client -connect <host>:<port> -servername <host>` or `testssl.sh --color 0 <host>:<port>` and confirm chain trust and expiration date.",
+      "references": [
+        "https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html"
+      ]
+    },
+    "327": {
+      "category": "TLS / Cryptography",
+      "why_concern": "Deprecated TLS/SSL protocols (SSLv2/SSLv3/TLS 1.0/1.1) or weak ciphers expose traffic to downgrade and decryption attacks.",
+      "remediation": "Disable SSLv2/SSLv3/TLS 1.0/1.1 and weak ciphers (RC4, 3DES, NULL, EXPORT, CBC where feasible). Enable TLS 1.2 and TLS 1.3 with AEAD ciphers (GCM/ChaCha20-Poly1305).",
+      "verification": "Re-run `testssl.sh --color 0 <host>:<port>` and confirm only TLS 1.2/1.3 strong ciphers are offered.",
+      "references": [
+        "https://ssl-config.mozilla.org/"
+      ]
+    },
+    "548": {
+      "category": "Information Disclosure",
+      "why_concern": "Directory listings expose internal filenames, backups, or configuration artifacts that aid reconnaissance.",
+      "remediation": "Disable directory indexing in the web server configuration (e.g., `Options -Indexes` in Apache or `autoindex off;` in Nginx).",
+      "verification": "Request the directory URL with `curl -sI <url>` and confirm a `403` or index page instead of a directory listing.",
+      "references": [
+        "https://cwe.mitre.org/data/definitions/548.html"
+      ]
+    },
+    "200": {
+      "category": "Information Disclosure",
+      "why_concern": "Exposing server versions, headers, or metadata helps attackers identify potentially vulnerable software stacks.",
+      "remediation": "Minimize version disclosure headers (`ServerTokens Prod`, `server_tokens off;`, strip `X-Powered-By`) and remove unnecessary diagnostic pages.",
+      "verification": "Run `curl -sI <url>` and confirm verbose software version banners are removed.",
+      "references": [
+        "https://cwe.mitre.org/data/definitions/200.html"
+      ]
+    }
+  },
+  "by_keyword": [
+    {
+      "keywords": ["clickjacking", "x-frame-options", "frame-ancestors", "10020"],
+      "category": "Security Headers",
+      "why_concern": "Pages lacking framing protection may be embedded inside attacker-controlled iframes to trick users into unintended actions.",
+      "remediation": "Set `X-Frame-Options: DENY` or `SAMEORIGIN`, and add `Content-Security-Policy: frame-ancestors 'self'`.",
+      "verification": "Confirm response headers contain `X-Frame-Options` or `frame-ancestors` using `curl -sI <url>`.",
+      "references": ["https://owasp.org/www-community/attacks/Clickjacking"]
+    },
+    {
+      "keywords": ["strict-transport-security", "hsts"],
+      "category": "Security Headers",
+      "why_concern": "Without HSTS, first-visit or downgraded HTTP connections can be intercepted before redirecting to HTTPS.",
+      "remediation": "Send `Strict-Transport-Security: max-age=31536000; includeSubDomains` over HTTPS responses once TLS is verified reliable.",
+      "verification": "Run `curl -sI <https-url>` and verify the `Strict-Transport-Security` header is returned.",
+      "references": ["https://cheatsheetseries.owasp.org/cheatsheets/HTTP_Strict_Transport_Security_Cheat_Sheet.html"]
+    },
+    {
+      "keywords": ["content-security-policy", "csp", "10038"],
+      "category": "Security Headers",
+      "why_concern": "Missing or overly permissive CSP increases the risk and blast radius of cross-site scripting and data injection.",
+      "remediation": "Define a strict `Content-Security-Policy` starting in `Report-Only` mode, limiting `default-src`, `script-src`, and `frame-ancestors` to trusted origins.",
+      "verification": "Check the `Content-Security-Policy` header via `curl -sI <url>` and test application flows for blocked legitimate assets.",
+      "references": ["https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP"]
+    },
+    {
+      "keywords": ["x-content-type-options", "nosniff", "10021"],
+      "category": "Security Headers",
+      "why_concern": "Browsers may MIME-sniff responses into executable content types when `nosniff` is absent.",
+      "remediation": "Send `X-Content-Type-Options: nosniff` on all HTTP responses.",
+      "verification": "Verify `X-Content-Type-Options: nosniff` appears in `curl -sI <url>`.",
+      "references": ["https://owasp.org/www-project-secure-headers/"]
+    },
+    {
+      "keywords": ["self-signed", "cert_trust", "cert_expiration", "expired", "certificate"],
+      "category": "TLS / Certificates",
+      "why_concern": "Untrusted or expired certificates undermine transport authentication and trigger user warnings.",
+      "remediation": "Replace with a valid CA-signed certificate covering the host's DNS/IP SANs and automate renewal.",
+      "verification": "Inspect certificate validity and issuer with `testssl.sh --color 0 <host>:<port>` or `openssl s_client`.",
+      "references": ["https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html"]
+    },
+    {
+      "keywords": ["heartbleed", "cve-2014-0160"],
+      "category": "TLS / Vulnerabilities",
+      "why_concern": "Heartbleed allows remote disclosure of server memory contents, potentially including private keys and session tokens.",
+      "remediation": "Upgrade OpenSSL immediately, restart TLS-terminating services, revoke and reissue TLS certificates, and rotate session secrets/credentials.",
+      "verification": "Re-scan with `testssl.sh --color 0 <host>:<port>` to confirm the patched OpenSSL build is no longer vulnerable.",
+      "references": ["https://nvd.nist.gov/vuln/detail/CVE-2014-0160"]
+    },
+    {
+      "keywords": ["tls1_0", "tls1_1", "tls 1.0", "tls 1.1", "sslv2", "sslv3", "sweet32", "poodle", "cipher", "weak", "rc4", "3des", "dh", "logjam"],
+      "category": "TLS / Cryptography",
+      "why_concern": "Legacy TLS/SSL versions and weak ciphers are susceptible to downgrade, padding-oracle, or collision attacks.",
+      "remediation": "Enforce TLS 1.2+ (prefer TLS 1.3), disable SSLv2/SSLv3/TLS 1.0/1.1, and restrict ciphers to modern AEAD suites.",
+      "verification": "Re-run `testssl.sh --color 0 <host>:<port>` and confirm legacy protocols/ciphers show as not offered.",
+      "references": ["https://ssl-config.mozilla.org/"]
+    },
+    {
+      "keywords": ["cookie", "httponly", "samesite", "secure flag", "10010", "10011", "10054"],
+      "category": "Cookie Security",
+      "why_concern": "Unprotected session cookies can be exposed via cleartext traffic, script access, or cross-site requests.",
+      "remediation": "Add `Secure`, `HttpOnly`, and `SameSite=Lax` (or `Strict`) flags to session and sensitive cookies.",
+      "verification": "Inspect `Set-Cookie` headers over HTTPS and confirm all required flags are set.",
+      "references": ["https://owasp.org/www-community/controls/SecureCookieAttribute"]
+    },
+    {
+      "keywords": ["admin", "login", "default", "dashboard", "panel"],
+      "category": "Access Control",
+      "why_concern": "Exposed administrative interfaces expand the attack surface for credential attacks or unauthorized device reconfiguration.",
+      "remediation": "Restrict management interfaces to trusted internal/VPN subnets, enforce strong unique passwords and MFA, and disable unused remote admin services.",
+      "verification": "Confirm the admin endpoint is unreachable from untrusted network segments and requires strong authentication.",
+      "references": ["https://owasp.org/www-project-top-ten/"]
+    },
+    {
+      "keywords": ["directory listing", "indexing", "autoindex"],
+      "category": "Information Disclosure",
+      "why_concern": "Directory browsing reveals internal files, scripts, or backup data.",
+      "remediation": "Disable directory indexing in server configuration (`Options -Indexes` / `autoindex off;`).",
+      "verification": "Request the directory path and confirm HTTP 403/404 or a default index document is returned.",
+      "references": ["https://cwe.mitre.org/data/definitions/548.html"]
+    },
+    {
+      "keywords": ["ssh", "openssh", "banner", "server leaks", "x-powered-by", "boa", "apache", "nginx", "outdated"],
+      "category": "Patch & Exposure Management",
+      "why_concern": "Outdated or exposed service banners may correspond to unpatched flaws; note that banner/version matches do not prove exploitability when OS vendors backport fixes.",
+      "remediation": "Verify exact installed package version against vendor security advisories, update to the latest supported release, and reduce unnecessary version banner disclosure.",
+      "verification": "Confirm the patched package version via host package manager (`dpkg -l`, `rpm -q`) and re-run service detection.",
+      "references": ["https://nvd.nist.gov/"]
+    },
+    {
+      "keywords": ["nikto"],
+      "category": "Web Server Hygiene",
+      "why_concern": "Nikto flags potential misconfigurations or legacy items without assigning severity; each item requires manual analyst review.",
+      "remediation": "Inspect the flagged URL/header directly on the host, remove obsolete files/methods if unused, and harden server configuration.",
+      "verification": "Re-request the flagged endpoint safely with `curl -sI <url>` and re-run Nikto to confirm resolution.",
+      "references": ["https://github.com/sullo/nikto"]
+    },
+    {
+      "keywords": ["smb", "smb2-security-mode", "smb-security-mode", "message signing"],
+      "category": "SMB Configuration",
+      "why_concern": "When SMB message signing is disabled or optional, an attacker on the local network can relay authentication requests or tamper with SMB sessions (NTLM relay / MITM).",
+      "remediation": "Require SMB signing: on Windows, enable 'Microsoft network server: Digitally sign communications (always)' via Group Policy; on Samba, set `server signing = mandatory` in `smb.conf` and restart `smbd`.",
+      "verification": "Re-run `Service Config Audit` (Nmap `smb2-security-mode`) and confirm output reports `Message signing enabled and required`.",
+      "references": ["https://learn.microsoft.com/en-us/windows-server/storage/file-server/smb-signing-overview"]
+    },
+    {
+      "keywords": ["vnc", "vnc-info", "screen sharing"],
+      "category": "Remote Desktop Exposure",
+      "why_concern": "Unauthenticated or legacy VNC security types expose desktop sessions to eavesdropping or credential guessing over the network.",
+      "remediation": "Restrict VNC / macOS Screen Sharing (TCP 5900) to a trusted VPN or SSH tunnel, disable unauthenticated access, and enforce strong authentication (or modern TLS/Apple DH).",
+      "verification": "Re-run `Service Config Audit` (`vnc-info`) and confirm weak/none security types are no longer offered and external exposure is blocked.",
+      "references": ["https://support.apple.com/guide/mac-help/share-the-screen-of-another-mac-mh14066/mac"]
+    },
+    {
+      "keywords": ["ssh-auth-methods", "password authentication"],
+      "category": "SSH Configuration",
+      "why_concern": "Allowing password authentication on exposed SSH servers increases risk from credential reuse or brute-force attempts.",
+      "remediation": "Prefer SSH key-based authentication (`PasswordAuthentication no` in `sshd_config`), disable root login (`PermitRootLogin no`), and restrict access via firewall rules.",
+      "verification": "Verify effective SSH settings with `sshd -T | grep passwordauthentication` and re-check with `Service Config Audit` (optional SSH toggle).",
+      "references": ["https://man.openbsd.org/sshd_config"]
+    }
+  ],
+  "default": {
+    "category": "General Security Observation",
+    "why_concern": "Review this finding in context of the host's role, exposure, and compensating controls before deciding remediation priority.",
+    "remediation": "Consult vendor documentation and apply standard least-privilege, patching, and hardening controls applicable to the affected service.",
+    "verification": "Confirm the change locally on the host and re-run the originating check to verify the finding no longer appears.",
+    "references": ["https://owasp.org/www-project-top-ten/"]
+  }
+}
